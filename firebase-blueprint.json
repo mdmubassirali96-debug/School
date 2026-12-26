@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated EduManage Pro user account with role and school association",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "Verified Google email address" },
+        "displayName": { "type": "string", "description": "Full display name" },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "SCHOOL_ADMIN", "STUDENT"] },
+        "schoolId": { "type": "string", "description": "School tenant ID" },
+        "linkedStudentId": { "type": "string", "description": "Optional linked student document ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "email", "displayName", "role", "schoolId", "createdAt", "updatedAt"]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted administrator grant document managed by Super Admin",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "SCHOOL_ADMIN"] },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student master record linked to class, section, parent info, and optional Auth UID",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string" },
+        "admissionNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "dob": { "type": "string" },
+        "gender": { "type": "string", "enum": ["MALE", "FEMALE", "OTHER"] },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "parentName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "parentEmail": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "authUid": { "type": "string" },
+        "address": { "type": "string" },
+        "admissionDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "photoUri": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentCode", "admissionNumber", "name", "classId", "className", "section", "rollNumber", "status", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher record with qualifications and class assignments",
+      "type": "object",
+      "properties": {
+        "teacherCode": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "qualification": { "type": "string" },
+        "subject": { "type": "string" },
+        "assignedClassIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherCode", "name", "subject", "status", "schoolId", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Class and section definition with assigned class teacher and subjects",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "section": { "type": "string" },
+        "classTeacherId": { "type": "string" },
+        "classTeacherName": { "type": "string" },
+        "subjects": { "type": "array" },
+        "room": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "studentCount": { "type": "integer" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "section", "schoolId", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Single student attendance entry per date (deterministic ID studentId_date)",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "authUid": { "type": "string" },
+        "classId": { "type": "string" },
+        "section": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE"] },
+        "remarks": { "type": "string" },
+        "markedBy": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "section", "date", "status", "schoolId", "createdAt", "updatedAt"]
+    },
+    "FeeStructure": {
+      "title": "FeeStructure",
+      "description": "Class-wise fee template",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "tuitionFee": { "type": "number" },
+        "transportFee": { "type": "number" },
+        "examFee": { "type": "number" },
+        "miscFee": { "type": "number" },
+        "frequency": { "type": "string", "enum": ["MONTHLY", "QUARTERLY", "ANNUAL"] },
+        "academicYear": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "tuitionFee", "frequency", "schoolId", "createdAt", "updatedAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Student fee ledger with offline payment recording and audit log",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "authUid": { "type": "string" },
+        "classId": { "type": "string" },
+        "section": { "type": "string" },
+        "title": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["MONTHLY", "QUARTERLY", "ANNUAL"] },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["PAID", "PARTIAL", "PENDING"] },
+        "receiptNumber": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["NONE", "CASH", "BANK_TRANSFER", "CHEQUE", "OTHER"] },
+        "paymentDate": { "type": "string" },
+        "auditLog": { "type": "array" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "classId", "title", "frequency", "totalAmount", "paidAmount", "status", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Class homework assignment",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "subject": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "assignedBy": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subject", "title", "dueDate", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student homework submission",
+      "type": "object",
+      "properties": {
+        "homeworkId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "authUid": { "type": "string" },
+        "classId": { "type": "string" },
+        "section": { "type": "string" },
+        "answerText": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "GRADED", "LATE"] },
+        "feedback": { "type": "string" },
+        "submittedDate": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["homeworkId", "studentId", "studentName", "authUid", "answerText", "status", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Examination schedule entry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "subject": { "type": "string" },
+        "examDate": { "type": "string" },
+        "maxMarks": { "type": "number" },
+        "passingMarks": { "type": "number" },
+        "term": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "classId", "subject", "examDate", "maxMarks", "passingMarks", "schoolId", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student exam marks and calculated grade",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examName": { "type": "string" },
+        "subject": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "authUid": { "type": "string" },
+        "classId": { "type": "string" },
+        "section": { "type": "string" },
+        "marksObtained": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "passingMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "grade": { "type": "string" },
+        "passed": { "type": "boolean" },
+        "remarks": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "examName", "subject", "studentId", "studentName", "classId", "marksObtained", "maxMarks", "passingMarks", "percentage", "grade", "passed", "schoolId", "createdAt", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Weekly class schedule period",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "dayOfWeek": { "type": "string", "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT"] },
+        "periodNumber": { "type": "integer" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "subject": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "room": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "dayOfWeek", "periodNumber", "startTime", "endTime", "subject", "schoolId", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "School-wide or class-specific notice",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "publishDate": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["ALL", "CLASS"] },
+        "targetClassId": { "type": "string" },
+        "targetClassName": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "IMPORTANT", "URGENT"] },
+        "authorName": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "publishDate", "targetType", "priority", "schoolId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "User profiles and role associations" },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminRegistry" }, "description": "Privileged admin grants" },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/Student" }, "description": "School student master records" },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/Teacher" }, "description": "Teacher records and assignments" },
+    "/classes/{classId}": { "schema": { "$ref": "#/entities/SchoolClass" }, "description": "Class and section configurations" },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Daily attendance records" },
+    "/fee_structures/{structureId}": { "schema": { "$ref": "#/entities/FeeStructure" }, "description": "Class-wise fee structures" },
+    "/fees/{feeId}": { "schema": { "$ref": "#/entities/FeeRecord" }, "description": "Student fee ledgers and payment audits" },
+    "/homework/{homeworkId}": { "schema": { "$ref": "#/entities/Homework" }, "description": "Homework assignments" },
+    "/submissions/{submissionId}": { "schema": { "$ref": "#/entities/Submission" }, "description": "Student homework submissions" },
+    "/exams/{examId}": { "schema": { "$ref": "#/entities/Exam" }, "description": "Scheduled examinations" },
+    "/results/{resultId}": { "schema": { "$ref": "#/entities/ExamResult" }, "description": "Student exam marks and grades" },
+    "/timetables/{timetableId}": { "schema": { "$ref": "#/entities/TimetableSlot" }, "description": "Weekly class timetables" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "School and class announcements" }
+  }
+}

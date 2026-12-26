@@ -1,0 +1,6 @@
+{
+  "name": "EduManage Pro",
+  "description": "Complete School ERP Management System with Admin and Student Portals powered by Firebase Auth and Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
